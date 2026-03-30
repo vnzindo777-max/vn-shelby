@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loja Shelby</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a, #1f0a2e);
+            min-height: 100vh;
+        }
+        .card {
+            background: #16162b;
+            transition: all 0.4s ease;
+            border: 1px solid rgba(139, 0, 255, 0.3);
+        }
+        .card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 25px 50px rgba(139, 0, 255, 0.4);
+        }
+        .btn-roxo {
+            background: linear-gradient(90deg, #8b00ff, #c026d3);
+        }
+    </style>
+</head>
+<body class="text-white">
+
+    <header class="bg-black/90 border-b border-purple-900 sticky top-0 z-50 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
+            <div class="text-4xl font-bold tracking-tight">
+                Loja <span class="text-purple-500">Shelby</span>
+            </div>
+            
+            <div class="flex-1 max-w-md mx-8">
+                <input type="text" id="search" class="w-full bg-zinc-900 border border-purple-900 rounded-2xl px-5 py-3 focus:outline-none focus:border-purple-500 placeholder-gray-500" placeholder="Buscar produtos...">
+            </div>
+
+            <button onclick="toggleCart()" class="relative text-3xl hover:text-purple-400 transition">
+                <i class="fa-solid fa-shopping-cart"></i>
+                <span id="cart-count" class="absolute -top-1 -right-1 bg-purple-600 text-xs font-bold w-6 h-6 flex items-center justify-center rounded-full border-2 border-black">0</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-6 py-12">
+        <h1 class="text-5xl font-bold text-center mb-3">Loja Shelby</h1>
+        <p class="text-center text-purple-400 text-2xl mb-12">Painéis • Contas • Virada de Saldo</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="produtos"></div>
+    </div>
+
+    <!-- Carrinho Lateral -->
+    <div id="cart-drawer" class="fixed top-0 right-0 w-96 h-full bg-zinc-950 border-l border-purple-900 shadow-2xl translate-x-full transition-all duration-300 z-50 overflow-y-auto">
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-3xl font-bold">Seu Carrinho</h2>
+                <button onclick="toggleCart()" class="text-3xl text-gray-400 hover:text-white">✕</button>
+            </div>
+            <div id="cart-items" class="space-y-6"></div>
+
+            <div class="mt-10 border-t border-purple-900 pt-6">
+                <div class="flex justify-between text-xl">
+                    <span class="text-gray-400">Total</span>
+                    <span id="total" class="font-bold text-purple-400">R$ 0,00</span>
+                </div>
+            </div>
+
+            <button onclick="finalizarCompra()" class="w-full btn-roxo py-5 rounded-2xl font-bold text-xl mt-10 hover:brightness-110 transition">
+                Finalizar Pedido
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Final com Mensagem Pronta + Discord + WhatsApp -->
+    <div id="modal-final" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-[100]">
+        <div class="bg-zinc-900 rounded-3xl p-8 max-w-md w-full mx-4 text-center">
+            <h2 class="text-3xl font-bold mb-4">✅ Pedido Criado!</h2>
+            
+            <div class="bg-zinc-800 rounded-2xl p-6 mb-8">
+                <p class="text-gray-400 text-sm mb-2">Valor total:</p>
+                <p id="valor-total" class="text-5xl font-bold text-purple-400"></p>
+            </div>
+
+            <!-- Mensagem Pronta -->
+            <div class="text-left mb-8">
+                <p class="font-medium text-white mb-3">Mensagem pronta para copiar:</p>
+                <div id="mensagem-pronta" class="bg-black/60 border border-zinc-700 rounded-xl p-5 text-sm text-gray-300 font-mono whitespace-pre-wrap text-left"></div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <!-- Discord -->
+                <a href="https://discord.com" target="_blank" 
+                   class="bg-[#5865F2] hover:bg-[#4752c4] py-6 rounded-2xl font-bold flex flex-col items-center gap-2 transition">
+                    <i class="fa-brands fa-discord text-4xl"></i>
+                    <span>Enviar no Discord</span>
+                    <span class="text-xs opacity-75">vinizin_.00</span>
+                </a>
+
+                <!-- WhatsApp -->
+                <a href="https://wa.me/5561992173092" target="_blank" 
+                   class="bg-[#25D366] hover:bg-[#20b358] py-6 rounded-2xl font-bold flex flex-col items-center gap-2 transition">
+                    <i class="fa-brands fa-whatsapp text-4xl"></i>
+                    <span>Enviar no WhatsApp</span>
+                    <span class="text-xs opacity-75">(61) 99217-3092</span>
+                </a>
+            </div>
+
+            <button onclick="fecharModalFinal()" class="w-full text-gray-400 hover:text-white py-4 mt-8 text-sm">
+                Fechar
+            </button>
+        </div>
+    </div>
+
+    <div id="overlay" onclick="toggleCart()" class="hidden fixed inset-0 bg-black/70 z-40"></div>
+
+    <script>
+        const produtos = [
+            { id: 1, nome: "Painel de Info CC Completo", preco: 49.90 },
+            { id: 2, nome: "Painel Puxar Dados + Histórico", preco: 89.90 },
+            { id: 3, nome: "Painel Derrubar Números Avançado", preco: 44.90 },
+            { id: 4, nome: "Contas Instagram Aged 2024/2025", preco: 34.90 },
+            { id: 5, nome: "Combo WhatsApp + Instagram Aged", preco: 44.90 },
+            { id: 6, nome: "Checker de Cartões CC + Live", preco: 59.90 },
+            { id: 7, nome: "Gerador de CC + BINs Premium", preco: 64.90 },
+            { id: 8, nome: "Painel Consulta CPF Full + Score", preco: 89.90 },
+            { id: 9, nome: "Painel SMS Activation", preco: 39.90 },
+            { id: 10, nome: "Painel IP Logger + Tracker", preco: 59.90 },
+            { id: 11, nome: "Rastreamento de Celular em Tempo Real", preco: 79.90 },
+            { id: 12, nome: "Combo Streaming (Netflix, Prime, Spotify, Disney)", preco: 29.90 },
+            { id: 13, nome: "Painel Full de Bank", preco: 99.90 },
+            { id: 14, nome: "Spy Tool Telegram + WhatsApp", preco: 69.90 },
+            { id: 15, nome: "Gerador de Cartões Virtuais", preco: 54.90 },
+            { id: 16, nome: "Virada de Saldo Nubank R$500 → R$4.000", preco: 89.90 },
+            { id: 17, nome: "Virada de Saldo PicPay / Mercado Pago", preco: 64.90 },
+            { id: 18, nome: "Dobrar Saldo Nubank - Método Privado", preco: 129.90 },
+            { id: 19, nome: "Pacote Virada Completa", preco: 179.90 },
+            { id: 20, nome: "Virada Pix Automática 24h", preco: 79.90 }
+        ];
+
+        let carrinho = JSON.parse(localStorage.getItem('carrinho')) || [];
+
+        function renderProdutos() {
+            const container = document.getElementById('produtos');
+            container.innerHTML = '';
+            produtos.forEach(prod => {
+                container.innerHTML += `
+                    <div class="card rounded-3xl overflow-hidden p-6 text-center">
+                        <div class="h-20 flex items-center justify-center text-5xl mb-4">🔥</div>
+                        <h3 class="text-xl font-bold mb-3">${prod.nome}</h3>
+                        <p class="text-4xl font-bold text-purple-400 mb-6">R$ ${prod.preco.toFixed(2)}</p>
+                        <div class="flex gap-3">
+                            <button onclick="adicionarAoCarrinho(${prod.id})" class="flex-1 btn-roxo py-4 rounded-2xl font-bold hover:scale-105 transition">Adicionar</button>
+                            <button onclick="mostrarInfo(${prod.id})" class="w-14 bg-zinc-800 hover:bg-zinc-700 rounded-2xl text-2xl">ℹ️</button>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function adicionarAoCarrinho(id) {
+            const produto = produtos.find(p => p.id === id);
+            const existente = carrinho.find(item => item.id === id);
+            if (existente) existente.quantidade++;
+            else carrinho.push({...produto, quantidade: 1});
+
+            localStorage.setItem('carrinho', JSON.stringify(carrinho));
+            atualizarCarrinho();
+            mostrarMensagem(`${produto.nome} adicionado!`);
+        }
+
+        function atualizarCarrinho() {
+            document.getElementById('cart-count').textContent = carrinho.reduce((a, b) => a + b.quantidade, 0);
+            renderCartItems();
+        }
+
+        function renderCartItems() {
+            const container = document.getElementById('cart-items');
+            let subtotal = 0;
+            let html = '';
+            carrinho.forEach((item, index) => {
+                const totalItem = item.preco * item.quantidade;
+                subtotal += totalItem;
+                html += `
+                    <div class="flex gap-4 bg-zinc-900 p-4 rounded-2xl">
+                        <div class="flex-1">
+                            <h4 class="font-medium">${item.nome}</h4>
+                            <p class="text-purple-400">R$ ${item.preco.toFixed(2)} × ${item.quantidade}</p>
+                            <div class="flex items-center gap-4 mt-3">
+                                <button onclick="alterarQuantidade(${index}, -1)" class="px-3 py-1 bg-zinc-800 hover:bg-zinc-700 rounded">-</button>
+                                <span class="font-bold w-6 text-center">${item.quantidade}</span>
+                                <button onclick="alterarQuantidade(${index}, 1)" class="px-3 py-1 bg-zinc-800 hover:bg-zinc-700 rounded">+</button>
+                                <button onclick="removerDoCarrinho(${index})" class="ml-auto text-red-500"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>`;
+            });
+            container.innerHTML = html || '<p class="text-center text-gray-500 py-12">Seu carrinho está vazio</p>';
+            document.getElementById('total').textContent = `R$ ${subtotal.toFixed(2)}`;
+        }
+
+        function alterarQuantidade(index, change) {
+            carrinho[index].quantidade += change;
+            if (carrinho[index].quantidade < 1) carrinho.splice(index, 1);
+            localStorage.setItem('carrinho', JSON.stringify(carrinho));
+            atualizarCarrinho();
+        }
+
+        function removerDoCarrinho(index) {
+            carrinho.splice(index, 1);
+            localStorage.setItem('carrinho', JSON.stringify(carrinho));
+            atualizarCarrinho();
+        }
+
+        function toggleCart() {
+            document.getElementById('cart-drawer').classList.toggle('translate-x-full');
+        }
+
+        function finalizarCompra() {
+            if (carrinho.length === 0) return alert("Seu carrinho está vazio!");
+
+            const valorTotal = carrinho.reduce((acc, item) => acc + (item.preco * item.quantidade), 0);
+            const valorFormatado = `R$ ${valorTotal.toFixed(2)}`;
+
+            // Preenche o valor
+            document.getElementById('valor-total').textContent = valorFormatado;
+
+            // Gera a mensagem pronta
+            let listaProdutos = carrinho.map(item => 
+                `• ${item.quantidade}x ${item.nome} (R$ ${item.preco.toFixed(2)})`
+            ).join('\n');
+
+            const mensagem = `Olá vinizin_.00,
+
+Quero comprar os seguintes itens:
+
+${listaProdutos}
+
+Valor total: ${valorFormatado}
+
+Meu usuário: cliente 1`;
+
+            document.getElementById('mensagem-pronta').textContent = mensagem;
+
+            // Abre o modal
+            document.getElementById('modal-final').classList.remove('hidden');
+            toggleCart(); // fecha o carrinho
+        }
+
+        function fecharModalFinal() {
+            document.getElementById('modal-final').classList.add('hidden');
+            carrinho = [];
+            localStorage.setItem('carrinho', JSON.stringify(carrinho));
+            atualizarCarrinho();
+        }
+
+        function mostrarInfo(id) {
+            const prod = produtos.find(p => p.id === id);
+            alert(`📌 ${prod.nome}\n\nPreço: R$ ${prod.preco.toFixed(2)}`);
+        }
+
+        function mostrarMensagem(texto) {
+            const msg = document.createElement('div');
+            msg.style.cssText = `position:fixed; bottom:30px; left:50%; transform:translateX(-50%); background:#6b21a8; color:white; padding:16px 32px; border-radius:9999px; z-index:1000;`;
+            msg.textContent = texto;
+            document.body.appendChild(msg);
+            setTimeout(() => msg.remove(), 2500);
+        }
+
+        // Inicializa
+        renderProdutos();
+        atualizarCarrinho();
+    </script>
+</body>
+</html>
